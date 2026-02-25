@@ -2,7 +2,6 @@ import pool from "../config/config.js";
 
 // lấy thông tin hoá đơn
 const getOrderById = async (orderCode) => {
-  // 1) Header
   const [orderRows] = await pool.query(`
     SELECT
       o.Order_code,
@@ -21,7 +20,7 @@ const getOrderById = async (orderCode) => {
   if (!orderRows.length) return null;
   const o = orderRows[0];
 
-  // 2) Items
+  //  Items
   const [itemRows] = await pool.query(`
     SELECT
       oi.Item_id,
@@ -117,14 +116,14 @@ const postOrder = async(orderData)=>{
   try {
     await conn.beginTransaction();
 
-    // 1) tạo ORDERS (Order_code tự sinh bằng trigger)
+    // tạo ORDERS 
     await conn.query(
       `INSERT INTO ORDERS (Create_by_staff, Branch_id) VALUES (?, ?)`,
       [createByStaff, branchId]
     );
 
-    // Lấy Order_code vừa tạo (do trigger nên không có insertId)
-    // Trong transaction, SELECT MAX() sẽ thấy chính bản ghi vừa insert của bạn.
+    // Lấy Order_code vừa tạo 
+    // Trong transaction, SELECT MAX() sẽ thấy chính bản ghi vừa insert 
     const [[orderRow]] = await conn.query(
       `SELECT MAX(Order_code) AS orderCode FROM ORDERS`
     );
@@ -159,7 +158,7 @@ const postOrder = async(orderData)=>{
       const itemId = itemRow?.itemId;
       if (!itemId) throw new Error("Không lấy được Item_id sau khi tạo item");
 
-      // Insert toppings (nếu có)
+      // Insert toppings nếu có
       if (Array.isArray(it.toppings) && it.toppings.length > 0) {
         for (const tp of it.toppings) {
           const toppingId = tp?.toppingId;
@@ -182,7 +181,7 @@ const postOrder = async(orderData)=>{
 
     await conn.commit();
 
-    // Model tạo đơn hàng: trả về mã đơn + items (FE/Controller dùng tiếp)
+    // Model tạo đơn hàng
     return { orderCode, createdItems };
   } catch (err) {
     await conn.rollback();

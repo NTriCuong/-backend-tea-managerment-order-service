@@ -17,7 +17,7 @@ const createOrder = async (req, res)=>{
 const findOrderById = async(req, res)=>{
    try {
     const { orderCode } = req.params; //lấy từ params
-    const invoice = await getOrderById(orderCode); // ✅ model get invoice theo orderCode
+    const invoice = await getOrderById(orderCode);
     if (!invoice) {
       return res.status(404).json({ message: "Order not found" });
     }

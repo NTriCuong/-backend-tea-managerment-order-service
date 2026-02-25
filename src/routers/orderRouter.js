@@ -4,6 +4,6 @@ import express from 'express';
 
 const router=express.Router();
 
-router.post("/",verifyAccessToken,  requireStaff, createOrder);
+router.post("/", createOrder);
 router.get("/:orderCode",verifyAccessToken, requireAdminOrManager, findOrderById);
 export default router;
